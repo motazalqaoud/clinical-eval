@@ -1,0 +1,26 @@
+# Smoke run used by CI: no model, no network. Two fixed-answer systems on the
+# 12-item smoke suite, 3 seeds. Paths are relative to this file.
+name: smoke
+seeds: [0, 1, 2]
+out: ../reports/smoke
+
+suite:
+  kind: mcqa
+  name: smoke-mcqa
+  path: ../data/smoke/mcqa.jsonl
+
+# Items mentioning any of these terms are dropped before scoring and counted in the
+# report. Keep a private list in configs/*.local.yaml (not committed, see .gitignore).
+exclude_topics: []
+# exclude_topics_file: exclude_topics.local.yaml
+
+bootstrap:
+  level: 0.95
+  n_boot: 2000
+
+systems:
+  - kind: echo
+    name: guesser          # answers by a seeded hash: about 25% expected
+  - kind: echo
+    name: always-b         # same letter every time: zero seed spread
+    constant: B

@@ -1,0 +1,6 @@
+.git
+.venv
+reports
+**/__pycache__
+configs/*.local.yaml
+.env

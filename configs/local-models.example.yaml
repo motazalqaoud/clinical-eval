@@ -1,0 +1,31 @@
+# Example: two local models served by Ollama (OpenAI-compatible API on port 11434).
+# Copy to local-models.yaml, point `suite.path` at a real dataset, then:
+#   clinical-eval run configs/local-models.yaml
+name: local-models
+seeds: [0, 1, 2]
+out: ../reports/local-models
+
+suite:
+  kind: mcqa
+  name: medical-mcqa
+  path: ../data/smoke/mcqa.jsonl   # replace with the licence-checked public QA set
+
+exclude_topics_file: exclude_topics.local.yaml
+
+systems:
+  - kind: openai
+    name: qwen2.5-3b
+    model: qwen2.5:3b
+    base_url: http://localhost:11434/v1
+    temperature: 0.7      # non-zero so seeds matter; use 0 for greedy
+  - kind: openai
+    name: qwen2.5-7b
+    model: qwen2.5:7b
+    base_url: http://localhost:11434/v1
+    temperature: 0.7
+  # A hosted model reads its key from an environment variable, never from this file:
+  # - kind: openai
+  #   name: hosted
+  #   model: <model-id>
+  #   base_url: https://<provider>/v1
+  #   api_key_env: HOSTED_API_KEY
