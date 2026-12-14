@@ -73,3 +73,21 @@ def test_cli_power(capsys):
     assert main(["power", "--n", "39", "--p", "0.8", "--target", "0.05"]) == 0
     out = capsys.readouterr().out
     assert "0.254" in out and "items per system" in out
+
+
+def test_reasoning_style_parses_last_answer_line(tmp_path):
+    from clinical_eval.suites.mcqa import MCQASuite, extract_final
+
+    letters = list("ABCD")
+    assert extract_final("A is tempting, but C fits.\nAnswer: C", letters) == "C"
+    assert extract_final("**Answer:** (b)", letters) == "B"
+    assert extract_final("Answer: A ... wait.\nAnswer: D", letters) == "D"
+    assert extract_final("I pick B.", letters) is None
+    path = tmp_path / "s.jsonl"
+    path.write_text(
+        '{"id": "1", "question": "Q?", "options": {"A": "x", "B": "y"}, "answer": "B"}\n'
+    )
+    suite = MCQASuite.from_jsonl("s", path, style="reasoning")
+    assert "Answer: X" in suite.items[0].prompt
+    assert suite.score(suite.items[0], "Option A is wrong.\nAnswer: B")[0] == 1.0
+    assert suite.score(suite.items[0], "B")[0] == 0.0  # no Answer: line

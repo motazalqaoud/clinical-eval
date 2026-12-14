@@ -52,4 +52,17 @@ def make_system(spec: dict) -> System:
             device=spec.get("device"),
             dtype=str(spec.get("dtype", "auto")),
         )
-    raise ValueError(f"unknown system kind: {kind!r} (expected 'echo', 'openai' or 'hf')")
+    if kind == "vllm":
+        from clinical_eval.systems.vllm_local import VLLMSystem
+
+        return VLLMSystem(
+            name=spec.get("name", Path(spec["path"]).name),
+            path=str(spec["path"]),
+            temperature=float(spec.get("temperature", 0.7)),
+            max_new_tokens=int(spec.get("max_new_tokens", 512)),
+            gpu_memory_utilization=float(spec.get("gpu_memory_utilization", 0.85)),
+            max_model_len=int(spec.get("max_model_len", 4096)),
+            dtype=str(spec.get("dtype", "bfloat16")),
+            system_prompt=spec.get("system_prompt"),
+        )
+    raise ValueError(f"unknown system kind: {kind!r} (expected 'echo', 'openai', 'hf' or 'vllm')")

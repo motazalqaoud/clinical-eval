@@ -24,5 +24,6 @@ def make_suite(spec: dict, base_dir: Path) -> Suite:
             name=spec.get("name", "mcqa"),
             path=base_dir / spec["path"],
             limit=spec.get("limit"),
+            style=spec.get("style", "letter"),
         )
     raise ValueError(f"unknown suite kind: {kind!r} (expected 'mcqa')")
