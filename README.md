@@ -52,6 +52,24 @@ Local models through Ollama or vLLM (any OpenAI-compatible endpoint): copy
 `configs/local-models.example.yaml`, point it at your suite, and run it the same way.
 API keys are read from environment variables named in the config, never from the file.
 
+Local transformers models, full checkpoints or LoRA adapter folders, without a server
+(`pip install "clinical-eval[hf]"`):
+
+```yaml
+systems:
+  - kind: hf
+    name: sft-step-400
+    path: runs/demo/sft/checkpoint-400
+    temperature: 0        # greedy; seeds then agree, and the report says so
+    max_new_tokens: 16
+    batch_size: 16
+```
+
+From Python, `clinical_eval.runner.run(config, out, systems=[...], meta={...})` runs a
+config's suite with other systems in place of the config's own; this is how
+[clinical-posttrain](https://github.com/motazalqaoud/clinical-posttrain) scores every
+training checkpoint.
+
 Each run writes `results.json` (every item, seed and output) and `report.md`.
 
 ## Suites

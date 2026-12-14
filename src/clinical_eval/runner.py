@@ -15,7 +15,7 @@ from clinical_eval import __version__, stats
 from clinical_eval.filters import exclude_topics
 from clinical_eval.report import render_markdown
 from clinical_eval.suites import Suite, make_suite
-from clinical_eval.systems import System, make_system
+from clinical_eval.systems import System, answer_all, make_system
 from clinical_eval.types import ItemResult
 
 
@@ -35,7 +35,20 @@ def _exclusion_terms(cfg: dict[str, Any], base: Path) -> list[str]:
 
 def run_system(system: System, suite: Suite, seeds: list[int]) -> list[ItemResult]:
     results: list[ItemResult] = []
+    batched = callable(getattr(system, "answer_batch", None))
     for seed in seeds:
+        if batched:
+            start = time.perf_counter()
+            outputs = answer_all(system, [i.prompt for i in suite.items], seed=seed)
+            latency = (time.perf_counter() - start) * 1000 / max(1, len(outputs))
+            for item, output in zip(suite.items, outputs, strict=True):
+                score, checks = suite.score(item, output)
+                results.append(
+                    ItemResult(
+                        item.id, item.category, seed, score, output, checks, round(latency, 2)
+                    )
+                )
+            continue
         for item in suite.items:
             start = time.perf_counter()
             output = system.answer(item.prompt, seed=seed)
@@ -108,8 +121,20 @@ def summarise(
     return {"systems": systems, "comparisons": comparisons}
 
 
-def run(config_path: str | Path, out: str | Path | None = None) -> dict[str, Any]:
+def run(
+    config_path: str | Path,
+    out: str | Path | None = None,
+    *,
+    systems: list[Any] | None = None,
+    meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Run a config. ``systems`` (config blocks or built systems) replaces the config's
+    systems; clinical-posttrain uses it to score a training checkpoint with an eval
+    config that defines only the suite and seeds. ``meta`` is stored as-is in
+    results.json (for example the checkpoint step)."""
     cfg, base = load_config(config_path)
+    if systems is not None:
+        cfg = {**cfg, "systems": systems}
     seeds = [int(s) for s in cfg.get("seeds", [0, 1, 2])]
     suite = make_suite(cfg["suite"], base)
     suite.items, filt = exclude_topics(suite.items, _exclusion_terms(cfg, base))
@@ -119,8 +144,16 @@ def run(config_path: str | Path, out: str | Path | None = None) -> dict[str, Any
 
     per_system: dict[str, list[ItemResult]] = {}
     for spec in cfg["systems"]:
-        system = make_system(spec)
+        # A config block, or an already built system (a loaded model reused across suites).
+        system = make_system(spec) if isinstance(spec, dict) else spec
         per_system[system.name] = run_system(system, suite, seeds)
+    cfg = {
+        **cfg,
+        "systems": [
+            s if isinstance(s, dict) else {"kind": type(s).__name__, "name": s.name}
+            for s in cfg["systems"]
+        ],
+    }
 
     boot = cfg.get("bootstrap", {})
     summary = summarise(
@@ -135,6 +168,7 @@ def run(config_path: str | Path, out: str | Path | None = None) -> dict[str, Any
         "config": cfg,
         "suite": {"name": suite.name, "n_items": len(item_ids), "filter": filt.as_dict()},
         "seeds": seeds,
+        "meta": meta or {},
         **summary,
         "items": {name: [asdict(r) for r in rs] for name, rs in per_system.items()},
     }

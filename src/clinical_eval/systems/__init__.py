@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Protocol
 
 
@@ -9,6 +10,14 @@ class System(Protocol):
     name: str
 
     def answer(self, prompt: str, *, seed: int) -> str: ...
+
+
+def answer_all(system: System, prompts: list[str], *, seed: int) -> list[str]:
+    """Answer many prompts, in batches when the system supports it (local models)."""
+    batch = getattr(system, "answer_batch", None)
+    if callable(batch):
+        return list(batch(prompts, seed=seed))
+    return [system.answer(p, seed=seed) for p in prompts]
 
 
 def make_system(spec: dict) -> System:
@@ -30,4 +39,17 @@ def make_system(spec: dict) -> System:
             max_tokens=int(spec.get("max_tokens", 256)),
             system_prompt=spec.get("system_prompt"),
         )
-    raise ValueError(f"unknown system kind: {kind!r} (expected 'echo' or 'openai')")
+    if kind == "hf":
+        from clinical_eval.systems.hf_local import HFLocalSystem
+
+        return HFLocalSystem(
+            name=spec.get("name", Path(spec["path"]).name),
+            path=str(spec["path"]),
+            temperature=float(spec.get("temperature", 0.0)),
+            max_new_tokens=int(spec.get("max_new_tokens", 16)),
+            batch_size=int(spec.get("batch_size", 8)),
+            system_prompt=spec.get("system_prompt"),
+            device=spec.get("device"),
+            dtype=str(spec.get("dtype", "auto")),
+        )
+    raise ValueError(f"unknown system kind: {kind!r} (expected 'echo', 'openai' or 'hf')")
