@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "clinical-eval"
-version = "0.0.2"
+version = "0.1.0"
 description = "Score clinical QA and RAG systems and say how much to trust the score: confidence intervals, seed spread and the smallest difference a test set can detect."
 readme = "README.md"
 license = { text = "MIT" }

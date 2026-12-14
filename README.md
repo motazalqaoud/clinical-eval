@@ -17,10 +17,40 @@ reports every score with:
 - the **smallest difference the suite can detect** at the usual significance level and
   power, so a reader knows which gaps mean something.
 
-> Status: early development (v0.0.2). The statistics, the multiple-choice suite, the
-> OpenAI-compatible client, local transformers models, the CLI and the Docker image
-> work and are tested. Coming next: the clinical-agent-platform suite (retrieval,
-> refusal and citation checks), a public medical QA set and the first results table.
+> Status: v0.1.0. Statistics, multiple-choice suite, OpenAI-compatible and local
+> transformers systems, CLI and Docker image work and are tested; first results below.
+> Coming next: the clinical-agent-platform suite (retrieval, refusal and citation
+> checks).
+
+## Results
+
+Three public medical QA sets, three open models and a random guesser. Accuracy over
+3 seeds (temperature 0.7), 95% bootstrap interval over items. Items mentioning a
+private list of excluded topics were removed before scoring (count shown).
+
+| System | MedQA USMLE test (833 of 1,273) | PubMedQA labelled (829 of 1,000) | MedMCQA dev, 1,000 sampled (936) |
+| --- | --- | --- | --- |
+| Qwen2.5-7B-Instruct | 0.604 [0.571, 0.638] | 0.734 [0.703, 0.764] | 0.562 [0.531, 0.594] |
+| Qwen2.5-1.5B-Instruct | 0.483 [0.450, 0.515] | 0.665 [0.634, 0.697] | 0.436 [0.405, 0.467] |
+| Qwen2.5-0.5B-Instruct | 0.283 [0.259, 0.306] | 0.560 [0.529, 0.591] | 0.303 [0.281, 0.325] |
+| Random guess (A to D) | 0.254 [0.238, 0.271] | 0.239 [0.223, 0.256] | 0.248 [0.232, 0.264] |
+| Detectable difference, independent systems | 0.069 | 0.065 | 0.064 |
+| Detectable difference, paired (7B vs 1.5B) | 0.057 | 0.041 | 0.052 |
+
+What the uncertainty columns say:
+
+- Every gap between models above is two to four times the detectable difference, so
+  the ranking is not noise.
+- The spread across seeds (0.001 to 0.011) is far smaller than the interval from the
+  choice of items (about ±0.03): the test set, not decoding, limits these numbers.
+- On the same items, a paired comparison detects smaller differences than treating the
+  systems as independent; between two checkpoints of one training run the paired
+  detectable difference falls to 0.006 to 0.009 (see
+  [clinical-posttrain](https://github.com/motazalqaoud/clinical-posttrain)).
+
+Setup: one A100 80GB, sampling at temperature 0.7, up to 16 new tokens,
+answer parsed as the first standalone option letter. Reproduce with
+`experiments/v1/run.py` in clinical-posttrain.
 
 ## Install
 
@@ -97,7 +127,11 @@ given terms before scoring; the report states how many were removed.
 
 Scores on question answering are not clinical outcomes. Intervals describe uncertainty
 from the choice of items and seeds, not from how a suite was built or whether it
-matches real use.
+matches real use. In the results above: exam-style questions only; the topic filter
+removed 35% of MedQA (440 items), so these numbers are not comparable with published
+full-set scores; the random guesser picks among A to D, so on 3-option PubMedQA its
+expected score is 0.25, not 0.33; Qwen2.5-0.5B left 17% of MedQA answers without an
+option letter, which counts as wrong.
 
 ## Citation
 

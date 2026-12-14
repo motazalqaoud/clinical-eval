@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0 (2026-12-14)
+
+- First results: Qwen2.5 0.5B, 1.5B and 7B Instruct and a random guesser on MedQA,
+  PubMedQA and MedMCQA dev, with intervals, seed spread and detectable differences.
+
 ## 0.0.2 (2026-12-13)
 
 - `kind: hf` system: local transformers models, full checkpoints and LoRA adapters, no
