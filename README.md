@@ -33,7 +33,8 @@ private list of excluded topics were removed before scoring (count shown).
 | Qwen2.5-7B-Instruct | 0.604 [0.571, 0.638] | 0.734 [0.703, 0.764] | 0.562 [0.531, 0.594] |
 | Qwen2.5-1.5B-Instruct | 0.483 [0.450, 0.515] | 0.665 [0.634, 0.697] | 0.436 [0.405, 0.467] |
 | Qwen2.5-0.5B-Instruct | 0.283 [0.259, 0.306] | 0.560 [0.529, 0.591] | 0.303 [0.281, 0.325] |
-| Qwen2.5-1.5B-Instruct, post-trained ([v2b](https://github.com/motazalqaoud/clinical-posttrain#results)) | 0.522 [0.489, 0.556] | 0.665 [0.633, 0.696] | 0.480 [0.449, 0.511] |
+| Qwen2.5-1.5B-Instruct, post-trained, seed 0 ([v2b](https://github.com/motazalqaoud/clinical-posttrain#results)) | 0.522 [0.489, 0.556] | 0.665 [0.633, 0.696] | 0.480 [0.449, 0.511] |
+| Qwen2.5-1.5B-Instruct, post-trained, seed 1 (same recipe) | 0.507 | 0.651 | 0.480 |
 | Random guess (A to D) | 0.254 [0.238, 0.271] | 0.239 [0.223, 0.256] | 0.248 [0.232, 0.264] |
 | Detectable difference, independent systems | 0.069 | 0.065 | 0.064 |
 | Detectable difference, paired (7B vs 1.5B) | 0.057 | 0.041 | 0.052 |
