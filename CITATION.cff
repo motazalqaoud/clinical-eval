@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "clinical-eval"
+abstract: "Scores for clinical QA and RAG systems with confidence intervals, seed spread and detectable differences."
+type: software
+authors:
+  - family-names: Alqaoud
+    given-names: Motaz
+version: 0.0.2
+date-released: 2026-12-13
+license: MIT
+repository-code: "https://github.com/motazalqaoud/clinical-eval"
+keywords:
+  - clinical AI
+  - evaluation
+  - LLM
+  - statistics

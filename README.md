@@ -1,5 +1,9 @@
 # clinical-eval
 
+[![ci](https://github.com/motazalqaoud/clinical-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/motazalqaoud/clinical-eval/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+
 Score clinical question answering and RAG systems, and say how much to trust the score.
 
 Most clinical QA results are a single accuracy number on a few hundred items, or a few
@@ -13,10 +17,10 @@ reports every score with:
 - the **smallest difference the suite can detect** at the usual significance level and
   power, so a reader knows which gaps mean something.
 
-> Status: early development (v0.0.1). The statistics, the multiple-choice suite, the
-> OpenAI-compatible model client and the CLI work and are tested. Coming next: the
-> clinical-agent-platform suite (retrieval, refusal and citation checks), a public
-> medical QA set, the Docker image and the first results table.
+> Status: early development (v0.0.2). The statistics, the multiple-choice suite, the
+> OpenAI-compatible client, local transformers models, the CLI and the Docker image
+> work and are tested. Coming next: the clinical-agent-platform suite (retrieval,
+> refusal and citation checks), a public medical QA set and the first results table.
 
 ## Install
 
@@ -72,6 +76,14 @@ training checkpoint.
 
 Each run writes `results.json` (every item, seed and output) and `report.md`.
 
+In Docker (the image runs the smoke config by default):
+
+```bash
+docker build -t clinical-eval .
+docker run --rm clinical-eval
+docker run --rm -v "$PWD/configs:/app/configs" clinical-eval run configs/my-suite.yaml
+```
+
 ## Suites
 
 | Kind | Format | Score |
@@ -86,6 +98,11 @@ given terms before scoring; the report states how many were removed.
 Scores on question answering are not clinical outcomes. Intervals describe uncertainty
 from the choice of items and seeds, not from how a suite was built or whether it
 matches real use.
+
+## Citation
+
+If you use this software, please cite it; GitHub's "Cite this repository" button reads
+[`CITATION.cff`](CITATION.cff).
 
 ## License
 
