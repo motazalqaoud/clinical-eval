@@ -17,10 +17,9 @@ reports every score with:
 - the **smallest difference the suite can detect** at the usual significance level and
   power, so a reader knows which gaps mean something.
 
-> Status: v0.1.0. Statistics, multiple-choice suite, OpenAI-compatible and local
-> transformers systems, CLI and Docker image work and are tested; first results below.
-> Coming next: the clinical-agent-platform suite (retrieval, refusal and citation
-> checks).
+> Status: v0.1.0. Statistics, multiple-choice suite, OpenAI-compatible, local
+> transformers and vLLM systems, CLI and Docker image work and are tested; results below.
+> Coming next: a retrieval and refusal suite for clinical RAG systems.
 
 ## Results
 
@@ -40,10 +39,12 @@ private list of excluded topics were removed before scoring (count shown).
 | Detectable difference, independent systems | 0.069 | 0.065 | 0.064 |
 | Detectable difference, paired (7B vs 1.5B) | 0.057 | 0.041 | 0.052 |
 
+![Accuracy with 95% intervals for every system above](docs/figures/results.png)
+
 What the uncertainty columns say:
 
-- Every gap between models above is two to four times the detectable difference, so
-  the ranking is not noise.
+- Every gap between the base models above is two to four times the detectable
+  difference, so their ranking is not noise.
 - The spread across seeds (0.001 to 0.011) is far smaller than the interval from the
   choice of items (about ±0.03): the test set, not decoding, limits these numbers.
 - On the same items, a paired comparison detects smaller differences than treating the
@@ -54,6 +55,28 @@ What the uncertainty columns say:
 Setup: one A100 80GB, sampling at temperature 0.7, up to 16 new tokens,
 answer parsed as the first standalone option letter. Reproduce with
 `experiments/v1/run.py` in clinical-posttrain.
+
+## How it works
+
+```mermaid
+flowchart LR
+    cfg["Config (YAML)<br/>suite, systems, seeds,<br/>topic exclusions"] --> suite["Suite<br/>mcqa: JSONL items,<br/>prompt, answer parser"]
+    cfg --> sys["Systems<br/>openai-compatible, hf,<br/>vllm, echo"]
+    suite --> filt["Topic filter<br/>drops items, counts them"]
+    filt --> run["Runner<br/>every item x every seed,<br/>batched per system"]
+    sys --> run
+    run --> stats["Statistics<br/>bootstrap interval, seed spread,<br/>paired bootstrap + McNemar,<br/>detectable difference"]
+    stats --> out["results.json<br/>(every item, seed, output)<br/>report.md"]
+```
+
+| Module | What it does |
+| --- | --- |
+| `suites/mcqa.py` | Loads multiple-choice items, builds the prompt (letter or brief reasoning), parses the answer |
+| `systems/` | One interface, four back ends: OpenAI-compatible endpoints, local transformers (full or LoRA), vLLM, and an offline echo system for tests |
+| `filters.py` | Topic exclusions applied before scoring, with the count reported |
+| `runner.py` | Runs every system on every item and seed; accepts already-built systems so a training loop can score checkpoints |
+| `stats.py` | Bootstrap intervals, seed spread, paired comparisons, McNemar, detectable difference and the items needed for a target |
+| `report.py` | Markdown report from `results.json` |
 
 ## Install
 
